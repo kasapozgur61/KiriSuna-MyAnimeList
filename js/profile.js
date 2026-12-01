@@ -449,9 +449,11 @@
         const file = avatarFileInput.files && avatarFileInput.files[0];
         if (!file) return;
         try {
-          pendingAvatarData = await window.KiriSunaUI.compressImageFile(file, 320, 320, 0.85);
+          pendingAvatarData = await window.KiriSunaUI.compressImageFile(file, 512, 512, 0.92, {
+            coverCrop: true
+          });
           if (avatarImg) avatarImg.src = pendingAvatarData;
-          window.KiriSunaUI.showToast('Profil fotoğrafı önizlendi. Kaydetmeyi unutmayın.');
+          window.KiriSunaUI.showToast('Profil fotoğrafı HD kalitede önizlendi. Kaydetmeyi unutmayın.');
         } catch (err) {
           window.KiriSunaUI.showToast(err.message, 'error');
         }
@@ -463,9 +465,11 @@
         const file = bannerFileInput.files && bannerFileInput.files[0];
         if (!file) return;
         try {
-          pendingBannerData = await window.KiriSunaUI.compressImageFile(file, 1200, 420, 0.8);
+          pendingBannerData = await window.KiriSunaUI.compressImageFile(file, 1920, 560, 0.92, {
+            coverCrop: true
+          });
           if (bannerImg) bannerImg.src = pendingBannerData;
-          window.KiriSunaUI.showToast('Banner önizlendi. Kaydetmeyi unutmayın.');
+          window.KiriSunaUI.showToast('Banner HD kalitede önizlendi. Kaydetmeyi unutmayın.');
         } catch (err) {
           window.KiriSunaUI.showToast(err.message, 'error');
         }

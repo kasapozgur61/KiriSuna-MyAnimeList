@@ -91,8 +91,11 @@
     container.appendChild(wrap);
   }
 
-  /* Yüklenen avatar/banner dosyasını localStorage için optimize eder */
-  function compressImageFile(file, maxWidth, maxHeight, quality) {
+  /* Yüklenen avatar/banner dosyasını yüksek çözünürlükte (HD/WebP) optimize eder */
+  function compressImageFile(file, targetWidth, targetHeight, quality, options) {
+    const opts = options || {};
+    const coverCrop = Boolean(opts.coverCrop);
+
     return new Promise((resolve, reject) => {
       if (!file || !file.type.startsWith('image/')) {
         reject(new Error('Lütfen geçerli bir görsel dosyası seçin.'));
@@ -105,21 +108,53 @@
         const img = new Image();
         img.onerror = () => reject(new Error('Görsel işlenemedi.'));
         img.onload = () => {
-          let width = img.width;
-          let height = img.height;
-          const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
+          const srcW = img.naturalWidth || img.width;
+          const srcH = img.naturalHeight || img.height;
 
           const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          if (coverCrop && targetWidth && targetHeight) {
+            /* Hedef en-boy oranına merkezden net kırpma (gereksiz büyütme yapmadan) */
+            const targetRatio = targetWidth / targetHeight;
+            const srcRatio = srcW / srcH;
+
+            let cropW = srcW;
+            let cropH = srcH;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            if (srcRatio > targetRatio) {
+              cropW = Math.round(srcH * targetRatio);
+              offsetX = Math.round((srcW - cropW) / 2);
+            } else {
+              cropH = Math.round(srcW / targetRatio);
+              offsetY = Math.round((srcH - cropH) / 2);
+            }
+
+            const outW = Math.min(cropW, targetWidth);
+            const outH = Math.round(outW / targetRatio);
+
+            canvas.width = outW;
+            canvas.height = outH;
+            ctx.drawImage(img, offsetX, offsetY, cropW, cropH, 0, 0, outW, outH);
+          } else {
+            const ratio = Math.min(targetWidth / srcW, targetHeight / srcH, 1);
+            canvas.width = Math.max(1, Math.round(srcW * ratio));
+            canvas.height = Math.max(1, Math.round(srcH * ratio));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          }
 
           try {
-            const dataUrl = canvas.toDataURL('image/jpeg', quality || 0.82);
-            resolve(dataUrl);
+            const q = quality || 0.92;
+            const webpUrl = canvas.toDataURL('image/webp', q);
+            if (webpUrl && webpUrl.startsWith('data:image/webp')) {
+              resolve(webpUrl);
+              return;
+            }
+            resolve(canvas.toDataURL('image/jpeg', q));
           } catch (err) {
             reject(new Error('Görsel dönüştürülemedi.'));
           }

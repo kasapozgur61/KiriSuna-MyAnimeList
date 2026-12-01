@@ -190,19 +190,21 @@
   }
 
   /* Profil Üst Bilgisi ve İstatistikleri Çiz */
-  function renderProfileHeader(user) {
+  async function renderProfileHeader(user) {
     const bannerImg = document.getElementById('profileBannerImg');
     const avatarImg = document.getElementById('profileAvatarImg');
     const displayNameEl = document.getElementById('profileDisplayName');
     const handleEl = document.getElementById('profileHandle');
     const bioEl = document.getElementById('profileBio');
 
+    const media = await window.KiriSunaAuth.resolveUserMedia(user);
+
     if (bannerImg) {
-      bannerImg.src = user.banner || 'img/default-banner.svg';
+      bannerImg.src = media.banner || 'img/default-banner.svg';
       bannerImg.alt = user.displayName + ' profil banner görseli';
     }
     if (avatarImg) {
-      avatarImg.src = user.avatar || 'img/default-avatar.svg';
+      avatarImg.src = media.avatar || 'img/default-avatar.svg';
       avatarImg.alt = user.displayName + ' profil fotoğrafı';
     }
     if (displayNameEl) displayNameEl.textContent = user.displayName;
@@ -449,11 +451,9 @@
         const file = avatarFileInput.files && avatarFileInput.files[0];
         if (!file) return;
         try {
-          pendingAvatarData = await window.KiriSunaUI.compressImageFile(file, 512, 512, 0.92, {
-            coverCrop: true
-          });
+          pendingAvatarData = await window.KiriSunaUI.readOriginalImageFile(file);
           if (avatarImg) avatarImg.src = pendingAvatarData;
-          window.KiriSunaUI.showToast('Profil fotoğrafı HD kalitede önizlendi. Kaydetmeyi unutmayın.');
+          window.KiriSunaUI.showToast('Profil fotoğrafı orijinal kalitede yüklendi. Kaydetmeyi unutmayın.');
         } catch (err) {
           window.KiriSunaUI.showToast(err.message, 'error');
         }
@@ -465,11 +465,9 @@
         const file = bannerFileInput.files && bannerFileInput.files[0];
         if (!file) return;
         try {
-          pendingBannerData = await window.KiriSunaUI.compressImageFile(file, 1920, 560, 0.92, {
-            coverCrop: true
-          });
+          pendingBannerData = await window.KiriSunaUI.readOriginalImageFile(file);
           if (bannerImg) bannerImg.src = pendingBannerData;
-          window.KiriSunaUI.showToast('Banner HD kalitede önizlendi. Kaydetmeyi unutmayın.');
+          window.KiriSunaUI.showToast('Banner 4K / orijinal kalitede önizlendi. Kaydetmeyi unutmayın.');
         } catch (err) {
           window.KiriSunaUI.showToast(err.message, 'error');
         }
@@ -491,8 +489,11 @@
     }
 
     if (editForm) {
-      editForm.addEventListener('submit', (event) => {
+      editForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        const currentUser = window.KiriSunaAuth.getCurrentUser();
+        if (!currentUser) return;
+
         const displayName = document.getElementById('editDisplayName').value.trim();
         const bio = document.getElementById('editBio').value.trim();
         const avatarUrl = document.getElementById('avatarUrlInput').value.trim();
@@ -505,15 +506,38 @@
         setFieldError('editDisplayName', 'editDisplayNameError', '');
 
         const updates = { displayName, bio };
+
         if (pendingAvatarData) {
-          updates.avatar = pendingAvatarData;
+          if (pendingAvatarData.startsWith('data:image/')) {
+            try {
+              await window.KiriSunaAuth.saveUserMedia(currentUser.username, 'avatar', pendingAvatarData);
+              updates.avatar = 'idb:avatar';
+            } catch (err) {
+              updates.avatar = pendingAvatarData;
+            }
+          } else {
+            await window.KiriSunaAuth.deleteUserMedia(currentUser.username, 'avatar');
+            updates.avatar = pendingAvatarData;
+          }
         } else if (avatarUrl) {
+          await window.KiriSunaAuth.deleteUserMedia(currentUser.username, 'avatar');
           updates.avatar = avatarUrl;
         }
 
         if (pendingBannerData) {
-          updates.banner = pendingBannerData;
+          if (pendingBannerData.startsWith('data:image/')) {
+            try {
+              await window.KiriSunaAuth.saveUserMedia(currentUser.username, 'banner', pendingBannerData);
+              updates.banner = 'idb:banner';
+            } catch (err) {
+              updates.banner = pendingBannerData;
+            }
+          } else {
+            await window.KiriSunaAuth.deleteUserMedia(currentUser.username, 'banner');
+            updates.banner = pendingBannerData;
+          }
         } else if (bannerUrl) {
+          await window.KiriSunaAuth.deleteUserMedia(currentUser.username, 'banner');
           updates.banner = bannerUrl;
         }
 
@@ -529,9 +553,9 @@
         if (bannerFileInput) bannerFileInput.value = '';
         if (editPanel) editPanel.hidden = true;
 
-        renderProfileHeader(res.user);
-        window.KiriSunaUI.updateNavbarUser();
-        window.KiriSunaUI.showToast('Profiliniz başarıyla güncellendi!', 'success');
+        await renderProfileHeader(res.user);
+        await window.KiriSunaUI.updateNavbarUser();
+        window.KiriSunaUI.showToast('Profiliniz orijinal 4K kalitede güncellendi!', 'success');
       });
     }
 

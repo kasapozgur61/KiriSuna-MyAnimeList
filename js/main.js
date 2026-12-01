@@ -165,8 +165,27 @@
     });
   }
 
+  /* Görseli sıkıştırmadan orijinal 4K / tam çözünürlükte okur */
+  function readOriginalImageFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        reject(new Error('Lütfen geçerli bir görsel dosyası seçin.'));
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        reject(new Error('Görsel boyutu 25 MB sınırını aşıyor.'));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Görsel okunamadı.'));
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.readAsDataURL(file);
+    });
+  }
+
   /* Üst menüdeki kullanıcı durum alanını günceller */
-  function updateNavbarUser() {
+  async function updateNavbarUser() {
     const area = document.getElementById('navUserArea');
     if (!area || !global.KiriSunaAuth) return;
 
@@ -182,6 +201,9 @@
       return;
     }
 
+    const media = await global.KiriSunaAuth.resolveUserMedia(user);
+    clearElement(area);
+
     const pill = document.createElement('a');
     pill.href = 'profil.html';
     pill.className = 'nav-user-pill';
@@ -189,7 +211,7 @@
 
     const avatar = document.createElement('img');
     avatar.className = 'nav-user-avatar';
-    avatar.src = user.avatar || 'img/default-avatar.svg';
+    avatar.src = media.avatar || 'img/default-avatar.svg';
     avatar.alt = user.displayName + ' profil fotoğrafı';
     avatar.addEventListener('error', () => {
       avatar.src = 'img/default-avatar.svg';
@@ -246,6 +268,7 @@
     renderError,
     renderEmpty,
     compressImageFile,
+    readOriginalImageFile,
     updateNavbarUser
   };
 })(window);

@@ -8,6 +8,89 @@
 
   const USERS_STORAGE_KEY = 'kirisuna_users_v1';
   const SESSION_STORAGE_KEY = 'kirisuna_session_v1';
+  const MEDIA_DB_NAME = 'kirisuna_media_db_v1';
+  const MEDIA_STORE_NAME = 'userMedia';
+
+  function openMediaDB() {
+    return new Promise((resolve, reject) => {
+      if (!global.indexedDB) {
+        reject(new Error('IndexedDB desteklenmiyor.'));
+        return;
+      }
+      const req = global.indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+          db.createObjectStore(MEDIA_STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Medya veritabanı açılamadı.'));
+    });
+  }
+
+  async function saveUserMedia(username, mediaType, dataUrl) {
+    const db = await openMediaDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(MEDIA_STORE_NAME);
+      store.put(dataUrl, username + '::' + mediaType);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('Görsel kaydedilemedi.'));
+    });
+  }
+
+  async function loadUserMedia(username, mediaType) {
+    try {
+      const db = await openMediaDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, 'readonly');
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        const req = store.get(username + '::' + mediaType);
+        req.onsuccess = () => resolve(req.result || '');
+        req.onerror = () => resolve('');
+      });
+    } catch (err) {
+      return '';
+    }
+  }
+
+  async function deleteUserMedia(username, mediaType) {
+    try {
+      const db = await openMediaDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, 'readwrite');
+        tx.objectStore(MEDIA_STORE_NAME).delete(username + '::' + mediaType);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function resolveUserMedia(user) {
+    if (!user) {
+      return {
+        avatar: 'img/default-avatar.svg',
+        banner: 'img/default-banner.svg'
+      };
+    }
+
+    let avatar = user.avatar || 'img/default-avatar.svg';
+    let banner = user.banner || 'img/default-banner.svg';
+
+    if (avatar === 'idb:avatar') {
+      const storedAvatar = await loadUserMedia(user.username, 'avatar');
+      avatar = storedAvatar || 'img/default-avatar.svg';
+    }
+    if (banner === 'idb:banner') {
+      const storedBanner = await loadUserMedia(user.username, 'banner');
+      banner = storedBanner || 'img/default-banner.svg';
+    }
+
+    return { avatar, banner };
+  }
 
   const STATUS_LABELS = {
     izledim: 'İzledim',
@@ -281,6 +364,10 @@
     logoutUser,
     getCurrentUser,
     updateProfile,
+    saveUserMedia,
+    loadUserMedia,
+    deleteUserMedia,
+    resolveUserMedia,
     setAnimeStatus,
     updateAnimeEntry,
     removeAnimeFromList,

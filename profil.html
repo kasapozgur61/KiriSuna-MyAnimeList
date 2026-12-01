@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KiriSuna MyAnimeList - Kişisel kullanıcı profili, avatar ve banner özelleştirme, izleme listeleri yönetimi.">
+  <title>KiriSuna MAL | Profilim &amp; Listem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="KiriSuna Ana Sayfa">
+        <img src="img/logo.svg" alt="KiriSuna MyAnimeList logosu" class="brand-logo" width="40" height="40">
+        <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Menüyü aç veya kapat" aria-expanded="false" aria-controls="mainNav">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Ana gezinme menüsü">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Ana Sayfa</a></li>
+          <li><a href="animeler.html" class="nav-link">Tüm Animeler</a></li>
+          <li><a href="profil.html" class="nav-link active" aria-current="page">Profilim &amp; Listem</a></li>
+          <li><a href="iletisim.html" class="nav-link">İletişim</a></li>
+        </ul>
+        <div class="nav-user-area" id="navUserArea">
+          <a href="profil.html" class="btn btn-primary btn-sm">Giriş Yap / Kayıt Ol</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Giriş Yapılmamışsa Gösterilecek Alan -->
+    <section class="section auth-section" id="authSection" aria-labelledby="authHeading">
+      <div class="container">
+        <div class="auth-card">
+          <div class="auth-header">
+            <h1 id="authHeading" class="page-title">Kişisel <span class="text-crimson">Profiline</span> Eriş</h1>
+            <p class="auth-subtitle">Kullanıcı adın ve şifrenle sana özel profil oluştur; aynı kullanıcı adını başka biri kullanamaz.</p>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Hesap işlemleri">
+            <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">Giriş Yap</button>
+            <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm">Kayıt Ol</button>
+          </div>
+
+          <!-- Giriş Formu -->
+          <form class="auth-form" id="loginForm" novalidate>
+            <div class="form-field">
+              <label for="loginUsername" class="form-label">Kullanıcı Adı</label>
+              <input type="text" id="loginUsername" name="username" class="form-input" placeholder="Kullanıcı adınız" required minlength="3" autocomplete="username">
+              <span class="field-error" id="loginUsernameError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="loginPassword" class="form-label">Şifre</label>
+              <input type="password" id="loginPassword" name="password" class="form-input" placeholder="Şifreniz" required minlength="6" autocomplete="current-password">
+              <span class="field-error" id="loginPasswordError" role="alert"></span>
+            </div>
+
+            <div class="form-feedback" id="loginFeedback" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-full">Giriş Yap</button>
+          </form>
+
+          <!-- Kayıt Formu -->
+          <form class="auth-form" id="registerForm" novalidate hidden>
+            <div class="form-field">
+              <label for="regUsername" class="form-label">Kullanıcı Adı (Benzersiz)</label>
+              <input type="text" id="regUsername" name="username" class="form-input" placeholder="Örn: kirisuna_61" required minlength="3" maxlength="20" autocomplete="username">
+              <span class="field-hint" id="regUsernameStatus">3-20 karakter, harf, rakam veya alt çizgi (_)</span>
+              <span class="field-error" id="regUsernameError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="regEmail" class="form-label">E-posta Adresi</label>
+              <input type="email" id="regEmail" name="email" class="form-input" placeholder="ornek@eposta.com" required autocomplete="email">
+              <span class="field-error" id="regEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="regPassword" class="form-label">Şifre</label>
+              <input type="password" id="regPassword" name="password" class="form-input" placeholder="En az 6 karakter" required minlength="6" autocomplete="new-password">
+              <span class="field-error" id="regPasswordError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="regPasswordConfirm" class="form-label">Şifre Tekrar</label>
+              <input type="password" id="regPasswordConfirm" name="passwordConfirm" class="form-input" placeholder="Şifrenizi tekrar girin" required minlength="6" autocomplete="new-password">
+              <span class="field-error" id="regPasswordConfirmError" role="alert"></span>
+            </div>
+
+            <div class="form-feedback" id="registerFeedback" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-full">Hesap Oluştur</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giriş Yapılmışsa Gösterilecek Kişisel Profil Alanı -->
+    <section class="profile-section" id="profileSection" hidden aria-labelledby="profileDisplayName">
+      <div class="profile-banner-wrap">
+        <img src="img/default-banner.svg" alt="Kullanıcı profil banner görseli" class="profile-banner-img" id="profileBannerImg">
+        <div class="profile-banner-overlay"></div>
+      </div>
+
+      <div class="container">
+        <article class="profile-header-card">
+          <div class="profile-avatar-wrap">
+            <img src="img/default-avatar.svg" alt="Kullanıcı profil fotoğrafı" class="profile-avatar-img" id="profileAvatarImg">
+          </div>
+          <div class="profile-identity">
+            <h1 id="profileDisplayName" class="profile-name">Kullanıcı</h1>
+            <p class="profile-handle" id="profileHandle">@kullanici</p>
+            <p class="profile-bio" id="profileBio">Henüz biyografi eklenmedi.</p>
+          </div>
+          <div class="profile-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="toggleEditProfileBtn">Profili Düzenle</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Çıkış Yap</button>
+          </div>
+        </article>
+
+        <!-- Profil Fotoğrafı, Banner ve Biyografi Düzenleme Paneli -->
+        <section class="profile-edit-panel" id="profileEditPanel" hidden aria-label="Profil özelleştirme">
+          <h2 class="section-title-sm">Profili Özelleştir</h2>
+          <form class="profile-edit-form" id="profileEditForm" novalidate>
+            <div class="profile-edit-grid">
+              <div class="form-field">
+                <label for="editDisplayName" class="form-label">Görünen Ad</label>
+                <input type="text" id="editDisplayName" class="form-input" maxlength="32" required>
+                <span class="field-error" id="editDisplayNameError" role="alert"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="editBio" class="form-label">Hakkımda / Biyografi</label>
+                <input type="text" id="editBio" class="form-input" maxlength="160" placeholder="Favori anime türlerin veya kısa bir söz...">
+              </div>
+
+              <div class="form-field">
+                <label for="avatarFileInput" class="form-label">Profil Fotoğrafı Yükle (Cihazdan)</label>
+                <input type="file" id="avatarFileInput" class="form-file" accept="image/*">
+                <span class="field-hint">PNG, JPG veya WEBP. Otomatik boyutlandırılır.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="bannerFileInput" class="form-label">Banner Görseli Yükle (Cihazdan)</label>
+                <input type="file" id="bannerFileInput" class="form-file" accept="image/*">
+                <span class="field-hint">Geniş yatay görsel önerilir (örn. 1200x360).</span>
+              </div>
+
+              <div class="form-field">
+                <label for="avatarUrlInput" class="form-label">veya Profil Fotoğrafı URL</label>
+                <input type="url" id="avatarUrlInput" class="form-input" placeholder="https://...">
+              </div>
+
+              <div class="form-field">
+                <label for="bannerUrlInput" class="form-label">veya Banner Görseli URL</label>
+                <input type="url" id="bannerUrlInput" class="form-input" placeholder="https://...">
+              </div>
+            </div>
+
+            <div class="profile-edit-actions">
+              <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+              <button type="button" class="btn btn-ghost" id="resetMediaBtn">Varsayılan Görsellere Dön</button>
+              <button type="button" class="btn btn-ghost" id="cancelEditProfileBtn">Vazgeç</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Kullanıcı İstatistikleri -->
+        <section class="profile-stats-grid" aria-label="Liste istatistikleri">
+          <article class="stat-card">
+            <span class="stat-card-label">Toplam Anime</span>
+            <strong class="stat-card-value" id="statTotal">0</strong>
+          </article>
+          <article class="stat-card stat-watched">
+            <span class="stat-card-label">İzledim</span>
+            <strong class="stat-card-value" id="statWatched">0</strong>
+          </article>
+          <article class="stat-card stat-watching">
+            <span class="stat-card-label">İzlemeye Devam Ediyorum</span>
+            <strong class="stat-card-value" id="statWatching">0</strong>
+          </article>
+          <article class="stat-card stat-planned">
+            <span class="stat-card-label">İzlemeyi Planlıyorum</span>
+            <strong class="stat-card-value" id="statPlanned">0</strong>
+          </article>
+        </section>
+
+        <!-- Kişisel Anime Listeleri -->
+        <section class="section-compact" aria-labelledby="myListHeading">
+          <div class="list-header-bar">
+            <h2 id="myListHeading" class="section-title">Anime Listem</h2>
+            <div class="list-search-wrap">
+              <label for="profileListSearch" class="sr-only">Listemde ara</label>
+              <input type="search" id="profileListSearch" class="form-input" placeholder="Listemde anime ara...">
+            </div>
+          </div>
+
+          <div class="list-tabs" id="listTabs" role="tablist" aria-label="Anime liste grupları">
+            <button type="button" class="list-tab active" data-group="all" role="tab" aria-selected="true">Tümü</button>
+            <button type="button" class="list-tab" data-group="izledim" role="tab" aria-selected="false">İzledim</button>
+            <button type="button" class="list-tab" data-group="izliyorum" role="tab" aria-selected="false">İzlemeye Devam Ediyorum</button>
+            <button type="button" class="list-tab" data-group="planliyorum" role="tab" aria-selected="false">İzlemeyi Planlıyorum</button>
+          </div>
+
+          <div class="status-box" id="profileListEmpty"></div>
+          <div class="user-anime-grid" id="userAnimeGrid"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <img src="img/logo.svg" alt="KiriSuna MyAnimeList alt bilgi logosu" class="brand-logo" width="32" height="32">
+          <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+        </a>
+        <p class="footer-note">CEN303 Web ve Mobil Programlama dersi için saf HTML, CSS ve JavaScript ile geliştirilmiştir.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="animeler.html">Tüm Animeler</a>
+        <a href="profil.html">Profilim</a>
+        <a href="iletisim.html">İletişim</a>
+      </div>
+      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler Jikan API v4 üzerinden canlı alınmaktadır.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

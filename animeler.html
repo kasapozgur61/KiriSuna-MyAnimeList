@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KiriSuna MyAnimeList - Tüm anime arşivinde arama yap, tür ve yayın durumuna göre filtrele, listene ekle.">
+  <title>KiriSuna MAL | Tüm Animeler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="catalog">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="KiriSuna Ana Sayfa">
+        <img src="img/logo.svg" alt="KiriSuna MyAnimeList logosu" class="brand-logo" width="40" height="40">
+        <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Menüyü aç veya kapat" aria-expanded="false" aria-controls="mainNav">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Ana gezinme menüsü">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Ana Sayfa</a></li>
+          <li><a href="animeler.html" class="nav-link active" aria-current="page">Tüm Animeler</a></li>
+          <li><a href="profil.html" class="nav-link">Profilim &amp; Listem</a></li>
+          <li><a href="iletisim.html" class="nav-link">İletişim</a></li>
+        </ul>
+        <div class="nav-user-area" id="navUserArea">
+          <a href="profil.html" class="btn btn-primary btn-sm">Giriş Yap / Kayıt Ol</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner" aria-labelledby="catalogHeading">
+      <div class="container">
+        <h1 id="catalogHeading" class="page-title">Tüm <span class="text-crimson">Animeler</span> Arşivi</h1>
+        <p class="page-subtitle">Mevcut tüm animeleri ve yeni çıkacak serileri canlı olarak arayın, filtreleyin ve kişisel listenize kaydedin.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Anime arama ve filtreleme">
+      <div class="container">
+        <form class="filter-bar" id="catalogFilterForm">
+          <div class="filter-group filter-search">
+            <label for="catalogSearch" class="filter-label">Anime Adı</label>
+            <input type="search" id="catalogSearch" name="q" class="form-input" placeholder="Örn: Naruto, Death Note, Frieren..." autocomplete="off">
+          </div>
+
+          <div class="filter-group">
+            <label for="filterStatus" class="filter-label">Yayın Durumu</label>
+            <select id="filterStatus" name="status" class="form-select">
+              <option value="">Tümü</option>
+              <option value="airing">Yayında (Yeni Çıkanlar)</option>
+              <option value="complete">Tamamlandı</option>
+              <option value="upcoming">Yakında Çıkacak</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterType" class="filter-label">Format</label>
+            <select id="filterType" name="type" class="form-select">
+              <option value="">Tümü</option>
+              <option value="tv">TV Serisi</option>
+              <option value="movie">Film</option>
+              <option value="ova">OVA</option>
+              <option value="ona">ONA</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterGenre" class="filter-label">Tür</label>
+            <select id="filterGenre" name="genres" class="form-select">
+              <option value="">Tüm Türler</option>
+              <option value="1">Aksiyon</option>
+              <option value="2">Macera</option>
+              <option value="4">Komedi</option>
+              <option value="8">Dram</option>
+              <option value="10">Fantastik</option>
+              <option value="22">Romantizm</option>
+              <option value="24">Bilim Kurgu</option>
+              <option value="7">Gizem</option>
+              <option value="14">Korku</option>
+              <option value="30">Spor</option>
+              <option value="37">Doğaüstü</option>
+              <option value="41">Gerilim</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterOrder" class="filter-label">Sıralama</label>
+            <select id="filterOrder" name="order_by" class="form-select">
+              <option value="score">En Yüksek Puan</option>
+              <option value="popularity">En Popüler</option>
+              <option value="start_date">En Yeni Çıkanlar</option>
+              <option value="favorites">En Çok Favorilenen</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <button type="button" class="btn btn-ghost" id="resetFiltersBtn">Sıfırla</button>
+          </div>
+        </form>
+
+        <div class="catalog-toolbar">
+          <p class="result-summary" id="resultSummary">Animeler yükleniyor...</p>
+          <div class="view-switcher" role="group" aria-label="Görünüm modu">
+            <button type="button" class="btn btn-ghost btn-sm active" id="viewGridBtn" aria-pressed="true">Kart Görünümü</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="viewCompactBtn" aria-pressed="false">Kompakt Liste</button>
+          </div>
+        </div>
+
+        <div class="status-box" id="catalogStatus" aria-live="polite"></div>
+        <div class="anime-grid" id="catalogGrid"></div>
+
+        <nav class="pagination" id="catalogPagination" aria-label="Sayfalama">
+          <button type="button" class="btn btn-outline btn-sm" id="prevPageBtn" disabled>← Önceki Sayfa</button>
+          <span class="page-indicator" id="pageIndicator">Sayfa 1</span>
+          <button type="button" class="btn btn-outline btn-sm" id="nextPageBtn" disabled>Sonraki Sayfa →</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <img src="img/logo.svg" alt="KiriSuna MyAnimeList alt bilgi logosu" class="brand-logo" width="32" height="32">
+          <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+        </a>
+        <p class="footer-note">CEN303 Web ve Mobil Programlama dersi için saf HTML, CSS ve JavaScript ile geliştirilmiştir.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="animeler.html">Tüm Animeler</a>
+        <a href="profil.html">Profilim</a>
+        <a href="iletisim.html">İletişim</a>
+      </div>
+      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler Jikan API v4 üzerinden canlı alınmaktadır.</p>
+    </div>
+  </footer>
+
+  <!-- Anime Detay Penceresi -->
+  <div class="modal-overlay" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Pencereyi kapat">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>

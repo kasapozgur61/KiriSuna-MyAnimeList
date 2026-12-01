@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KiriSuna MyAnimeList - Tüm güncel ve yeni çıkan animeleri keşfet, kişisel profilini oluştur ve izleme listelerini yönet.">
+  <title>KiriSuna MAL | Ana Sayfa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="KiriSuna Ana Sayfa">
+        <img src="img/logo.svg" alt="KiriSuna MyAnimeList logosu" class="brand-logo" width="40" height="40">
+        <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Menüyü aç veya kapat" aria-expanded="false" aria-controls="mainNav">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Ana gezinme menüsü">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link active" aria-current="page">Ana Sayfa</a></li>
+          <li><a href="animeler.html" class="nav-link">Tüm Animeler</a></li>
+          <li><a href="profil.html" class="nav-link">Profilim &amp; Listem</a></li>
+          <li><a href="iletisim.html" class="nav-link">İletişim</a></li>
+        </ul>
+        <div class="nav-user-area" id="navUserArea">
+          <a href="profil.html" class="btn btn-primary btn-sm">Giriş Yap / Kayıt Ol</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <span class="hero-badge">Canlı MyAnimeList Arşivi · Jikan API v4</span>
+        <h1 id="heroTitle" class="hero-title">
+          Anime Evrenini <span class="text-crimson">Keşfet</span> ve Listeni Yönet
+        </h1>
+        <p class="hero-subtitle">
+          Mevcut tüm animeler ve her sezon yeni çıkan seriler anlık olarak sistemde. Kendi profilini oluştur, banner ve profil fotoğrafını ayarla, animelerini gruplandır.
+        </p>
+
+        <form class="hero-search-form" id="heroSearchForm" role="search">
+          <label for="heroSearchInput" class="sr-only">Anime ara</label>
+          <input
+            type="search"
+            id="heroSearchInput"
+            name="q"
+            class="hero-search-input"
+            placeholder="Anime adı ara (örn. Sword Art Online, Attack on Titan, Solo Leveling)..."
+            autocomplete="off"
+          >
+          <button type="submit" class="btn btn-primary">Ara</button>
+        </form>
+
+        <div class="hero-actions">
+          <a href="animeler.html" class="btn btn-primary">Tüm Arşivi İncele</a>
+          <a href="profil.html" class="btn btn-outline">Kişisel Profilim</a>
+        </div>
+
+        <div class="hero-stats" aria-label="Platform istatistikleri">
+          <article class="stat-pill">
+            <strong class="stat-number">28.000+</strong>
+            <span class="stat-label">Kayıtlı Anime</span>
+          </article>
+          <article class="stat-pill">
+            <strong class="stat-number">Canlı</strong>
+            <span class="stat-label">Yeni Sezon Güncellemesi</span>
+          </article>
+          <article class="stat-pill">
+            <strong class="stat-number">3 Grup</strong>
+            <span class="stat-label">Kişisel Liste Takibi</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="seasonNowTitle">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="seasonNowTitle" class="section-title">Bu Sezon Yayında <span class="badge-live">YENİ</span></h2>
+            <p class="section-desc">Şu anda güncel olarak yayınlanan ve yeni eklenen sezon animeleri.</p>
+          </div>
+          <a href="animeler.html?status=airing" class="section-link">Tümünü Gör →</a>
+        </div>
+        <div class="status-box" id="seasonNowStatus" aria-live="polite"></div>
+        <div class="anime-grid" id="seasonNowGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="topAnimeTitle">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="topAnimeTitle" class="section-title">En Yüksek Puanlı Animeler</h2>
+            <p class="section-desc">Tüm zamanların en çok beğenilen ve en yüksek puana sahip serileri.</p>
+          </div>
+          <a href="animeler.html?order_by=score" class="section-link">Tümünü Gör →</a>
+        </div>
+        <div class="status-box" id="topAnimeStatus" aria-live="polite"></div>
+        <div class="anime-grid" id="topAnimeGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="upcomingTitle">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="upcomingTitle" class="section-title">Yakında Çıkacak Animeler</h2>
+            <p class="section-desc">Önümüzdeki sezonlarda çıkacak yeni animeleri şimdiden planlama listene ekle.</p>
+          </div>
+          <a href="animeler.html?status=upcoming" class="section-link">Tümünü Gör →</a>
+        </div>
+        <div class="status-box" id="upcomingStatus" aria-live="polite"></div>
+        <div class="anime-grid" id="upcomingGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <img src="img/logo.svg" alt="KiriSuna MyAnimeList alt bilgi logosu" class="brand-logo" width="32" height="32">
+          <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+        </a>
+        <p class="footer-note">CEN303 Web ve Mobil Programlama dersi için saf HTML, CSS ve JavaScript ile geliştirilmiştir.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="animeler.html">Tüm Animeler</a>
+        <a href="profil.html">Profilim</a>
+        <a href="iletisim.html">İletişim</a>
+      </div>
+      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler Jikan API v4 üzerinden canlı alınmaktadır.</p>
+    </div>
+  </footer>
+
+  <!-- Anime Detay Penceresi -->
+  <div class="modal-overlay" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Pencereyi kapat">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Bildirim Alanı -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

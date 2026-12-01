@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bnBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09090c"/>
+      <stop offset="50%" stop-color="#28060a"/>
+      <stop offset="100%" stop-color="#0b0b0f"/>
+    </linearGradient>
+    <linearGradient id="slash" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e50914" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ff1e2d" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#e50914" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bnBg)"/>
+  <g opacity="0.22" stroke="#e50914" stroke-width="1">
+    <line x1="0" y1="60" x2="1200" y2="60"/>
+    <line x1="0" y1="120" x2="1200" y2="120"/>
+    <line x1="0" y1="180" x2="1200" y2="180"/>
+    <line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+  </g>
+  <polygon points="0,310 420,90 520,90 120,360 0,360" fill="#e50914" opacity="0.16"/>
+  <polygon points="780,0 910,0 590,360 470,360" fill="#ff1e2d" opacity="0.12"/>
+  <rect x="0" y="178" width="1200" height="3" fill="url(#slash)"/>
+  <circle cx="960" cy="140" r="140" fill="#e50914" opacity="0.12"/>
+  <circle cx="240" cy="220" r="110" fill="#ff1e2d" opacity="0.09"/>
+</svg>

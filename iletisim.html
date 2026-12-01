@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KiriSuna MyAnimeList - İletişim, geri bildirim ve yeni anime öneri formu.">
+  <title>KiriSuna MAL | İletişim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="KiriSuna Ana Sayfa">
+        <img src="img/logo.svg" alt="KiriSuna MyAnimeList logosu" class="brand-logo" width="40" height="40">
+        <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Menüyü aç veya kapat" aria-expanded="false" aria-controls="mainNav">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Ana gezinme menüsü">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Ana Sayfa</a></li>
+          <li><a href="animeler.html" class="nav-link">Tüm Animeler</a></li>
+          <li><a href="profil.html" class="nav-link">Profilim &amp; Listem</a></li>
+          <li><a href="iletisim.html" class="nav-link active" aria-current="page">İletişim</a></li>
+        </ul>
+        <div class="nav-user-area" id="navUserArea">
+          <a href="profil.html" class="btn btn-primary btn-sm">Giriş Yap / Kayıt Ol</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner" aria-labelledby="contactHeading">
+      <div class="container">
+        <h1 id="contactHeading" class="page-title">İletişim &amp; <span class="text-crimson">Geri Bildirim</span></h1>
+        <p class="page-subtitle">Önerilerinizi, hata bildirimlerinizi veya favori anime tavsiyelerinizi bizimle paylaşın.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="İletişim formu ve bilgiler">
+      <div class="container contact-layout">
+        <article class="contact-card">
+          <h2 class="section-title-sm">Mesaj Gönder</h2>
+          <p class="contact-draft-note" id="draftStatus">Yazdığınız mesaj otomatik olarak taslak şeklinde kaydedilir.</p>
+
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-field">
+              <label for="contactName" class="form-label">Ad Soyad</label>
+              <input type="text" id="contactName" name="name" class="form-input" placeholder="Adınız ve soyadınız" required minlength="3" maxlength="60">
+              <span class="field-error" id="contactNameError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactEmail" class="form-label">E-posta Adresi</label>
+              <input type="email" id="contactEmail" name="email" class="form-input" placeholder="ornek@eposta.com" required>
+              <span class="field-error" id="contactEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactTopic" class="form-label">Konu</label>
+              <select id="contactTopic" name="topic" class="form-select" required>
+                <option value="">Bir konu seçiniz</option>
+                <option value="oneri">Yeni Özellik Önerisi</option>
+                <option value="hata">Hata / Sorun Bildirimi</option>
+                <option value="anime">Anime Tavsiyesi</option>
+                <option value="diger">Diğer</option>
+              </select>
+              <span class="field-error" id="contactTopicError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactMessage" class="form-label">Mesajınız</label>
+              <textarea id="contactMessage" name="message" class="form-textarea" rows="5" placeholder="Mesajınızı en az 15 karakter olacak şekilde yazınız..." required minlength="15" maxlength="1000"></textarea>
+              <div class="field-meta">
+                <span class="field-error" id="contactMessageError" role="alert"></span>
+                <span class="char-counter" id="messageCharCounter">0 / 1000</span>
+              </div>
+            </div>
+
+            <div class="form-feedback" id="contactFeedback" role="alert"></div>
+
+            <div class="contact-form-actions">
+              <button type="submit" class="btn btn-primary">Mesajı Gönder</button>
+              <button type="button" class="btn btn-ghost" id="clearDraftBtn">Taslağı Temizle</button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="contact-aside">
+          <article class="info-card">
+            <h2 class="section-title-sm">Proje Hakkında</h2>
+            <p class="info-text">
+              <strong>KiriSuna-MyAnimeList</strong>, hiçbir harici çerçeve kullanılmadan saf HTML5, CSS3 ve JavaScript ile geliştirilmiş modern bir anime takip platformudur.
+            </p>
+            <ul class="info-list">
+              <li><strong>Veri Kaynağı:</strong> Jikan API v4 (MyAnimeList canlı verisi)</li>
+              <li><strong>Depolama:</strong> Tarayıcı localStorage (Hesaplar, listeler, profil medyası)</li>
+              <li><strong>Tema:</strong> Siyah &amp; Kırmızı (Crimson Dark)</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h2 class="section-title-sm">Gönderdiğiniz Mesajlar</h2>
+            <div id="sentMessagesList" class="sent-messages-list">
+              <p class="muted-text">Henüz gönderilmiş mesaj bulunmuyor.</p>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <img src="img/logo.svg" alt="KiriSuna MyAnimeList alt bilgi logosu" class="brand-logo" width="32" height="32">
+          <span class="brand-text">KiriSuna<span class="brand-accent">MAL</span></span>
+        </a>
+        <p class="footer-note">CEN303 Web ve Mobil Programlama dersi için saf HTML, CSS ve JavaScript ile geliştirilmiştir.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="animeler.html">Tüm Animeler</a>
+        <a href="profil.html">Profilim</a>
+        <a href="iletisim.html">İletişim</a>
+      </div>
+      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler Jikan API v4 üzerinden canlı alınmaktadır.</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

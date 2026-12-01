@@ -10,7 +10,7 @@
 **KiriSuna-MyAnimeList**, hiçbir harici çerçeve (Bootstrap, Tailwind, jQuery vb.) kullanılmadan yalnızca saf **HTML5**, **CSS3** ve **JavaScript** ile geliştirilmiş, **Siyah-Kırmızı (Obsidian & Crimson)** temalı, çok sayfalı ve duyarlı (responsive) bir anime takip platformudur.
 
 ### Öne Çıkan Özellikler
-- **Canlı ve Güncel Tüm Anime Arşivi:** Ücretsiz ve API anahtarı gerektirmeyen **Jikan API v4** (MyAnimeList) üzerinden mevcut tüm animeler, bu sezon yayında olan yeni animeler ve yakında çıkacak seriler anlık olarak listelenir.
+- **Canlı ve Güncel Tüm Anime Arşivi:** Ücretsiz ve API anahtarı gerektirmeyen **AniList GraphQL API** üzerinden mevcut tüm animeler, bu sezon yayında olan yeni animeler ve yakında çıkacak seriler kapak afişleriyle birlikte anlık olarak listelenir.
 - **Benzersiz Kullanıcı Adı ve Kişisel Profiller:** Her kullanıcı kendine özel benzersiz bir kullanıcı adı ve şifreyle kayıt olur (aynı kullanıcı adı ikinci kez alınamaz). Şifreler SHA-256 ile özetlenerek saklanır.
 - **Profil Özelleştirme:** Kullanıcılar kendi profillerine cihazlarından veya URL üzerinden **profil fotoğrafı (avatar)** ve **banner** yükleyebilir, görünen adlarını ve biyografilerini düzenleyebilir.
 - **Kişisel Anime Liste Gruplandırma:** Kullanıcılar seçtikleri animeleri kendi profillerinde **İzledim**, **İzlemeye Devam Ediyorum** ve **İzlemeyi Planlıyorum** gruplarına ayırabilir; bölüm ilerlemesi ve 1-10 arası kişisel puan ekleyebilir.
@@ -49,23 +49,23 @@
 | **JS: DOM & Olaylar** | `createElement` ile dinamik öğe oluşturma | `js/api.js`, 159-370. satırlar; `js/profile.js`, 284-403. satırlar |
 | **JS: DOM & Olaylar** | Arama ve filtreleme | `js/catalog.js`, 144-215. satırlar; `js/profile.js`, 262-268. satırlar |
 | **JS: DOM & Olaylar** | `classList` ile görünüm değiştirme (menü, kart/kompakt mod, sekmeler) | `js/main.js`, 185. satır; `js/catalog.js`, 124. satır; `js/profile.js`, 38. satır |
-| **JS: Veri** | `fetch` ve `async/await` ile canlı API'den veri çekme | `js/api.js`, 43-147. satırlar (`https://api.jikan.moe/v4`) |
-| **JS: Veri** | Yükleniyor ve hata durumlarının ekranda gösterilmesi | `js/main.js`, 30-74. satırlar; `js/home.js`, 10-37. satırlar; `js/catalog.js`, 59-111. satırlar |
-| **JS: Veri** | `localStorage` kullanımı (hesaplar, listeler, görünüm modu, form taslağı) | `js/auth.js`, 24-35. satırlar; `js/catalog.js`, 129. satır; `js/contact.js`, 124. satır |
+| **JS: Veri** | `fetch` ve `async/await` ile canlı API'den veri çekme | `js/api.js`, 97-246. satırlar (`https://graphql.anilist.co`) |
+| **JS: Veri** | Yükleniyor ve hata durumlarının ekranda gösterilmesi | `js/main.js`, 30-74. satırlar; `js/home.js`, 10-37. satırlar; `js/catalog.js`, 70-125. satırlar |
+| **JS: Veri** | `localStorage` kullanımı (hesaplar, listeler, görünüm modu, form taslağı) | `js/auth.js`, 24-35. satırlar; `js/catalog.js`, 141. satır; `js/contact.js`, 124. satır |
 | **JS: Form** | `preventDefault`, alan bazlı hata mesajları ve gönderim geri bildirimi | `js/profile.js`, 85-184. satırlar; `js/contact.js`, 176-243. satırlar |
-| **Güvenli Kodlama** | Kullanıcı girdisinin `innerHTML` yerine `textContent` ile yazılması ve anahtarsız API | Tüm `js/*.js` dosyalarında `innerHTML` hiç kullanılmamıştır; Jikan API anahtarsızdır. |
+| **Güvenli Kodlama** | Kullanıcı girdisinin `innerHTML` yerine `textContent` ile yazılması ve anahtarsız API | Tüm `js/*.js` dosyalarında `innerHTML` hiç kullanılmamıştır; AniList GraphQL API anahtarsızdır. |
 
 ---
 
 ## 4. Kullanılan API
 
-- **API Adı:** [Jikan API v4](https://jikan.moe/) (MyAnimeList Resmi Olmayan REST API)
-- **Anahtar Gereksinimi:** Yok (Herkese açık, ücretsiz, anahtarsız API)
-- **Kullanılan Uç Noktalar:**
-  - `GET /v4/seasons/now` — Bu sezon yayında olan yeni animeler
-  - `GET /v4/seasons/upcoming` — Yakında çıkacak yeni animeler
-  - `GET /v4/top/anime` — En yüksek puanlı animeler
-  - `GET /v4/anime` — Canlı arama, tür/durum/format filtreleme ve sayfalama
+- **API Adı:** [AniList GraphQL API v2](https://anilist.gitbook.io/anilist-apiv2-docs/)
+- **Anahtar Gereksinimi:** Yok (Herkese açık, ücretsiz, anahtarsız, CORS destekli API)
+- **Kullanılan Sorgular (`POST https://graphql.anilist.co`):**
+  - `status: RELEASING`, `sort: [TRENDING_DESC, POPULARITY_DESC]` — Şu an yayında olan güncel animeler ve afişleri
+  - `status: NOT_YET_RELEASED`, `sort: [POPULARITY_DESC]` — Yakında çıkacak yeni animeler
+  - `sort: [SCORE_DESC, POPULARITY_DESC]` — En yüksek puanlı animeler
+  - `search`, `status`, `format`, `genre`, `sort`, `page` — Canlı arama, filtreleme ve sayfalama
 
 ---
 
@@ -99,7 +99,7 @@ KiriSuna-MyAnimeList/
 
 ## 6. Yapay Zekâ Kullanım Beyanı
 
-Bu projenin geliştirilmesi sürecinde kod yapısı planlaması, CSS siyah-kırmızı tema tasarımı, Jikan API v4 entegrasyonu, `localStorage` tabanlı profil/liste yönetimi ve dokümantasyon hazırlanması aşamalarında yapay zekâ kodlama asistanından yararlanılmıştır. Tüm dosyalar proje gereksinimlerine uygun şekilde incelenmiş, test edilmiş ve GitHub deposuna aşamalı olarak aktarılmıştır.
+Bu projenin geliştirilmesi sürecinde kod yapısı planlaması, CSS siyah-kırmızı tema tasarımı, AniList GraphQL API entegrasyonu, `localStorage` tabanlı profil/liste yönetimi ve dokümantasyon hazırlanması aşamalarında yapay zekâ kodlama asistanından yararlanılmıştır. Tüm dosyalar proje gereksinimlerine uygun şekilde incelenmiş, test edilmiş ve GitHub deposuna aşamalı olarak aktarılmıştır.
 
 ---
 

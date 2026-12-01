@@ -10,10 +10,10 @@
 
   const state = {
     q: '',
-    status: '',
+    status: 'airing',
     type: '',
     genres: '',
-    order_by: 'score',
+    order_by: 'trending',
     page: 1,
     hasNextPage: false,
     lastPage: 1
@@ -21,14 +21,7 @@
 
   let debounceTimer = null;
 
-  function applyUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('q')) state.q = params.get('q');
-    if (params.get('status')) state.status = params.get('status');
-    if (params.get('type')) state.type = params.get('type');
-    if (params.get('genres')) state.genres = params.get('genres');
-    if (params.get('order_by')) state.order_by = params.get('order_by');
-
+  function syncFormInputsFromState() {
     const searchInput = document.getElementById('catalogSearch');
     const statusSelect = document.getElementById('filterStatus');
     const typeSelect = document.getElementById('filterType');
@@ -40,6 +33,26 @@
     if (typeSelect) typeSelect.value = state.type;
     if (genreSelect) genreSelect.value = state.genres;
     if (orderSelect) orderSelect.value = state.order_by;
+  }
+
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const hasAnyParam =
+      params.has('q') ||
+      params.has('status') ||
+      params.has('type') ||
+      params.has('genres') ||
+      params.has('order_by');
+
+    if (hasAnyParam) {
+      state.q = params.get('q') || '';
+      state.status = params.get('status') || '';
+      state.type = params.get('type') || '';
+      state.genres = params.get('genres') || '';
+      state.order_by = params.get('order_by') || 'trending';
+    }
+
+    syncFormInputsFromState();
   }
 
   function updatePaginationUI() {
@@ -160,6 +173,10 @@
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (searchInput && searchInput.value.trim() && statusSelect && statusSelect.value === 'airing') {
+          statusSelect.value = '';
+          clearActiveChips();
+        }
         syncAndFetch(true);
       });
     }
@@ -168,8 +185,12 @@
       searchInput.addEventListener('input', () => {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
+          if (searchInput.value.trim() && statusSelect && statusSelect.value === 'airing') {
+            statusSelect.value = '';
+            clearActiveChips();
+          }
           syncAndFetch(true);
-        }, 480);
+        }, 380);
       });
     }
 
@@ -185,10 +206,13 @@
         if (statusSelect) statusSelect.value = '';
         if (typeSelect) typeSelect.value = '';
         if (genreSelect) genreSelect.value = '';
-        if (orderSelect) orderSelect.value = 'score';
+        if (orderSelect) orderSelect.value = 'trending';
+        clearActiveChips();
         syncAndFetch(true);
       });
     }
+
+    initQuickChips();
 
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
@@ -209,6 +233,64 @@
         }
       });
     }
+  }
+
+  function clearActiveChips() {
+    const chips = document.querySelectorAll('#quickFilterChips .chip-btn');
+    chips.forEach((chip) => chip.classList.remove('active'));
+  }
+
+  function initQuickChips() {
+    const wrap = document.getElementById('quickFilterChips');
+    if (!wrap) return;
+
+    const chips = wrap.querySelectorAll('.chip-btn');
+
+    /* İlk yüklemede URL parametresi varsa aktif çipi senkronize et */
+    clearActiveChips();
+    if (!state.q && !state.genres && state.status === 'airing') {
+      const airingChip = wrap.querySelector('[data-preset="airing"]');
+      if (airingChip) airingChip.classList.add('active');
+    } else if (!state.q && !state.genres && state.status === 'upcoming') {
+      const upChip = wrap.querySelector('[data-preset="upcoming"]');
+      if (upChip) upChip.classList.add('active');
+    } else if (!state.q && !state.genres && state.order_by === 'score') {
+      const topChip = wrap.querySelector('[data-preset="top"]');
+      if (topChip) topChip.classList.add('active');
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const preset = chip.dataset.preset || '';
+        clearActiveChips();
+        chip.classList.add('active');
+
+        state.q = '';
+        state.type = '';
+        state.genres = '';
+        state.status = '';
+        state.order_by = 'trending';
+        state.page = 1;
+
+        if (preset === 'airing') {
+          state.status = 'airing';
+          state.order_by = 'trending';
+        } else if (preset === 'trending') {
+          state.order_by = 'trending';
+        } else if (preset === 'top') {
+          state.order_by = 'score';
+        } else if (preset === 'upcoming') {
+          state.status = 'upcoming';
+          state.order_by = 'popularity';
+        } else if (preset.startsWith('genre:')) {
+          state.genres = preset.slice(6);
+          state.order_by = 'popularity';
+        }
+
+        syncFormInputsFromState();
+        fetchAndRenderCatalog();
+      });
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {

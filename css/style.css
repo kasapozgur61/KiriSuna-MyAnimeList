@@ -772,8 +772,40 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
-   Filtre Çubuğu & Sayfalama (Animeler Sayfası)
+   Hızlı Görsel Kategori Çipleri, Filtre Çubuğu & Sayfalama (Animeler Sayfası)
    ========================================================================== */
+.quick-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.chip-btn {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform var(--transition-fast);
+}
+
+.chip-btn:hover {
+  border-color: var(--border-crimson);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.chip-btn.active {
+  background-color: var(--crimson-primary);
+  border-color: var(--crimson-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
+}
+
 .filter-bar {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);

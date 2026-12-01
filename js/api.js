@@ -1,26 +1,80 @@
 /* ==========================================================================
-   KiriSuna-MyAnimeList | Jikan API v4 (MyAnimeList) İstemcisi ve Kart Üretici
-   fetch + async/await ile canlı veri çekme, önbellekleme ve detay modalı.
+   KiriSuna-MyAnimeList | AniList GraphQL API İstemcisi ve Kart Üretici
+   fetch + async/await ile canlı, hızlı ve anahtarsız anime verisi çekme.
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
-  const API_BASE = 'https://api.jikan.moe/v4';
-  const CACHE_PREFIX = 'kirisuna_api_cache_v1::';
+  const API_URL = 'https://graphql.anilist.co';
+  const CACHE_PREFIX = 'kirisuna_anilist_cache_v1::';
   const CACHE_TTL_MS = 5 * 60 * 1000; // 5 dakika
 
-  function delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
+  const PAGE_MEDIA_QUERY = `
+    query (
+      $page: Int,
+      $perPage: Int,
+      $search: String,
+      $status: MediaStatus,
+      $format: MediaFormat,
+      $genre: String,
+      $sort: [MediaSort]
+    ) {
+      Page(page: $page, perPage: $perPage) {
+        pageInfo {
+          total
+          currentPage
+          lastPage
+          hasNextPage
+        }
+        media(
+          type: ANIME,
+          isAdult: false,
+          search: $search,
+          status: $status,
+          format: $format,
+          genre: $genre,
+          sort: $sort
+        ) {
+          id
+          idMal
+          title {
+            romaji
+            english
+            native
+          }
+          coverImage {
+            extraLarge
+            large
+          }
+          episodes
+          averageScore
+          format
+          status
+          seasonYear
+          startDate {
+            year
+          }
+          genres
+          description(asHtml: false)
+          studios(isMain: true) {
+            nodes {
+              name
+            }
+          }
+          siteUrl
+        }
+      }
+    }
+  `;
 
-  function readCache(url) {
+  function readCache(cacheKey) {
     try {
-      const raw = sessionStorage.getItem(CACHE_PREFIX + url);
+      const raw = sessionStorage.getItem(CACHE_PREFIX + cacheKey);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (Date.now() - parsed.savedAt > CACHE_TTL_MS) {
-        sessionStorage.removeItem(CACHE_PREFIX + url);
+        sessionStorage.removeItem(CACHE_PREFIX + cacheKey);
         return null;
       }
       return parsed.payload;
@@ -29,10 +83,10 @@
     }
   }
 
-  function writeCache(url, payload) {
+  function writeCache(cacheKey, payload) {
     try {
       sessionStorage.setItem(
-        CACHE_PREFIX + url,
+        CACHE_PREFIX + cacheKey,
         JSON.stringify({ savedAt: Date.now(), payload })
       );
     } catch (err) {
@@ -40,118 +94,196 @@
     }
   }
 
-  async function fetchJson(endpoint, attempt) {
-    const retryCount = attempt || 0;
-    const url = API_BASE + endpoint;
-    const cached = readCache(url);
+  async function graphqlFetch(variables) {
+    const cacheKey = JSON.stringify(variables);
+    const cached = readCache(cacheKey);
     if (cached) return cached;
 
-    const response = await fetch(url);
-
-    if (response.status === 429 && retryCount < 2) {
-      await delay(1100 * (retryCount + 1));
-      return fetchJson(endpoint, retryCount + 1);
-    }
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        query: PAGE_MEDIA_QUERY,
+        variables
+      })
+    });
 
     if (!response.ok) {
       throw new Error('API isteği başarısız oldu (HTTP ' + response.status + ').');
     }
 
-    const data = await response.json();
-    writeCache(url, data);
-    return data;
+    const json = await response.json();
+    if (json.errors && json.errors.length) {
+      throw new Error(json.errors[0].message || 'API sorgu hatası oluştu.');
+    }
+
+    const pageData = json.data && json.data.Page ? json.data.Page : { media: [], pageInfo: {} };
+    writeCache(cacheKey, pageData);
+    return pageData;
+  }
+
+  function cleanSynopsis(rawText) {
+    if (!rawText) return 'Bu anime için özet bilgisi bulunmuyor.';
+    return String(rawText)
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatDisplayType(format) {
+    const map = {
+      TV: 'TV',
+      TV_SHORT: 'TV Kısa',
+      MOVIE: 'Film',
+      OVA: 'OVA',
+      ONA: 'ONA',
+      SPECIAL: 'Özel',
+      MUSIC: 'Müzik'
+    };
+    return map[format] || format || 'TV';
   }
 
   function normalizeAnime(raw) {
-    const images = raw.images || {};
-    const webp = images.webp || {};
-    const jpg = images.jpg || {};
-    const image =
-      webp.large_image_url ||
-      jpg.large_image_url ||
-      webp.image_url ||
-      jpg.image_url ||
-      'img/poster-placeholder.svg';
+    const titleObj = raw.title || {};
+    const displayTitle = titleObj.english || titleObj.romaji || titleObj.native || 'İsimsiz Anime';
+    const altTitle =
+      titleObj.romaji && titleObj.romaji !== displayTitle
+        ? titleObj.romaji
+        : titleObj.native || '';
 
-    const year =
-      raw.year ||
-      (raw.aired && raw.aired.prop && raw.aired.prop.from && raw.aired.prop.from.year) ||
-      '';
+    const cover = raw.coverImage || {};
+    const image = cover.extraLarge || cover.large || 'img/poster-placeholder.svg';
+    const year = raw.seasonYear || (raw.startDate && raw.startDate.year) || '';
+    const score = typeof raw.averageScore === 'number' ? raw.averageScore / 10 : null;
 
     return {
-      mal_id: raw.mal_id,
-      title: raw.title || 'İsimsiz Anime',
-      title_japanese: raw.title_japanese || '',
+      mal_id: raw.idMal || raw.id,
+      anilist_id: raw.id,
+      title: displayTitle,
+      title_japanese: altTitle,
       image,
       episodes: raw.episodes || 0,
-      score: raw.score || null,
-      type: raw.type || 'TV',
+      score,
+      type: formatDisplayType(raw.format),
       status: raw.status || '',
       year,
-      synopsis: raw.synopsis || 'Bu anime için özet bilgisi bulunmuyor.',
-      genres: Array.isArray(raw.genres) ? raw.genres.map((g) => g.name) : [],
-      studios: Array.isArray(raw.studios) ? raw.studios.map((s) => s.name) : [],
-      url: raw.url || ''
+      synopsis: cleanSynopsis(raw.description),
+      genres: Array.isArray(raw.genres) ? raw.genres : [],
+      studios:
+        raw.studios && Array.isArray(raw.studios.nodes)
+          ? raw.studios.nodes.map((s) => s.name)
+          : [],
+      url: raw.siteUrl || ''
     };
   }
 
   async function getSeasonNow(limit) {
-    const data = await fetchJson('/seasons/now?sfw=true&limit=' + (limit || 8));
-    return (data.data || []).map(normalizeAnime);
+    const pageData = await graphqlFetch({
+      page: 1,
+      perPage: limit || 12,
+      status: 'RELEASING',
+      sort: ['TRENDING_DESC', 'POPULARITY_DESC']
+    });
+    return (pageData.media || []).map(normalizeAnime);
   }
 
   async function getTopAnime(limit) {
-    const data = await fetchJson('/top/anime?sfw=true&limit=' + (limit || 8));
-    return (data.data || []).map(normalizeAnime);
+    const pageData = await graphqlFetch({
+      page: 1,
+      perPage: limit || 8,
+      sort: ['SCORE_DESC', 'POPULARITY_DESC']
+    });
+    return (pageData.media || []).map(normalizeAnime);
   }
 
   async function getSeasonUpcoming(limit) {
-    const data = await fetchJson('/seasons/upcoming?sfw=true&limit=' + (limit || 8));
-    return (data.data || []).map(normalizeAnime);
+    const pageData = await graphqlFetch({
+      page: 1,
+      perPage: limit || 8,
+      status: 'NOT_YET_RELEASED',
+      sort: ['POPULARITY_DESC']
+    });
+    return (pageData.media || []).map(normalizeAnime);
+  }
+
+  function mapStatusFilter(status) {
+    const map = {
+      airing: 'RELEASING',
+      complete: 'FINISHED',
+      upcoming: 'NOT_YET_RELEASED'
+    };
+    return map[status] || undefined;
+  }
+
+  function mapFormatFilter(type) {
+    const map = {
+      tv: 'TV',
+      movie: 'MOVIE',
+      ova: 'OVA',
+      ona: 'ONA'
+    };
+    return map[type] || undefined;
+  }
+
+  function mapSortFilter(orderBy, hasSearch) {
+    if (hasSearch) {
+      return ['SEARCH_MATCH', 'POPULARITY_DESC'];
+    }
+    const map = {
+      trending: ['TRENDING_DESC', 'POPULARITY_DESC'],
+      score: ['SCORE_DESC', 'POPULARITY_DESC'],
+      popularity: ['POPULARITY_DESC'],
+      start_date: ['START_DATE_DESC', 'POPULARITY_DESC'],
+      favorites: ['FAVOURITES_DESC']
+    };
+    return map[orderBy] || ['TRENDING_DESC', 'POPULARITY_DESC'];
   }
 
   async function searchAnime(params) {
-    const query = new URLSearchParams();
-    query.set('sfw', 'true');
-    query.set('limit', String(params.limit || 20));
-    query.set('page', String(params.page || 1));
+    const trimmedQuery = params.q ? params.q.trim() : '';
+    const variables = {
+      page: params.page || 1,
+      perPage: params.limit || 20,
+      sort: mapSortFilter(params.order_by, Boolean(trimmedQuery))
+    };
 
-    if (params.q && params.q.trim()) {
-      query.set('q', params.q.trim());
-    }
-    if (params.status) {
-      query.set('status', params.status);
-    }
-    if (params.type) {
-      query.set('type', params.type);
-    }
-    if (params.genres) {
-      query.set('genres', params.genres);
-    }
-    if (params.order_by) {
-      query.set('order_by', params.order_by);
-      query.set('sort', params.order_by === 'popularity' ? 'asc' : 'desc');
-    }
+    if (trimmedQuery) variables.search = trimmedQuery;
 
-    const data = await fetchJson('/anime?' + query.toString());
+    const mappedStatus = mapStatusFilter(params.status);
+    if (mappedStatus) variables.status = mappedStatus;
+
+    const mappedFormat = mapFormatFilter(params.type);
+    if (mappedFormat) variables.format = mappedFormat;
+
+    if (params.genres) variables.genre = params.genres;
+
+    const pageData = await graphqlFetch(variables);
+    const info = pageData.pageInfo || {};
+
     return {
-      items: (data.data || []).map(normalizeAnime),
-      pagination: data.pagination || {
-        current_page: params.page || 1,
-        has_next_page: false,
-        last_visible_page: 1,
-        items: { total: 0 }
+      items: (pageData.media || []).map(normalizeAnime),
+      pagination: {
+        current_page: info.currentPage || params.page || 1,
+        has_next_page: Boolean(info.hasNextPage),
+        last_visible_page: info.lastPage || 1,
+        items: { total: info.total || (pageData.media ? pageData.media.length : 0) }
       }
     };
   }
 
-  function translateAirStatus(statusText) {
+  function translateAirStatus(statusCode) {
     const map = {
-      'Currently Airing': 'Şu An Yayında',
-      'Finished Airing': 'Tamamlandı',
-      'Not yet aired': 'Yakında Çıkacak'
+      RELEASING: 'Şu An Yayında',
+      FINISHED: 'Tamamlandı',
+      NOT_YET_RELEASED: 'Yakında Çıkacak',
+      CANCELLED: 'İptal Edildi',
+      HIATUS: 'Ara Verdi'
     };
-    return map[statusText] || statusText || 'Bilinmiyor';
+    return map[statusCode] || statusCode || 'Bilinmiyor';
   }
 
   /* Anime Kartı Oluşturucu (document.createElement + textContent) */
@@ -179,7 +311,7 @@
     if (anime.score) {
       const scoreBadge = document.createElement('span');
       scoreBadge.className = 'anime-score-badge';
-      scoreBadge.textContent = '★ ' + anime.score.toFixed(2);
+      scoreBadge.textContent = '★ ' + anime.score.toFixed(1);
       posterWrap.appendChild(scoreBadge);
     }
 
@@ -235,7 +367,7 @@
     meta.className = 'anime-card-meta';
 
     const epSpan = document.createElement('span');
-    epSpan.textContent = anime.episodes ? anime.episodes + ' Bölüm' : 'Bölüm: ?';
+    epSpan.textContent = anime.episodes ? anime.episodes + ' Bölüm' : 'Devam Ediyor';
     meta.appendChild(epSpan);
 
     if (anime.year) {
@@ -363,7 +495,7 @@
     badges.className = 'modal-badges';
 
     const badgeItems = [
-      { text: anime.score ? 'Puan: ★ ' + anime.score.toFixed(2) : 'Puan: Yok', highlight: true },
+      { text: anime.score ? 'Puan: ★ ' + anime.score.toFixed(1) : 'Puan: Yok', highlight: true },
       { text: anime.type || 'TV', highlight: false },
       { text: anime.episodes ? anime.episodes + ' Bölüm' : 'Bölüm Belirsiz', highlight: false },
       { text: translateAirStatus(anime.status), highlight: false }

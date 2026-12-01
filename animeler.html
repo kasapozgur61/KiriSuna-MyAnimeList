@@ -48,17 +48,28 @@
 
     <section class="section" aria-label="Anime arama ve filtreleme">
       <div class="container">
+        <div class="quick-filter-chips" id="quickFilterChips" aria-label="Hızlı görsel kategori filtreleri">
+          <button type="button" class="chip-btn active" data-preset="airing">Şu An Yayında (Güncel)</button>
+          <button type="button" class="chip-btn" data-preset="trending">Trend &amp; Popüler</button>
+          <button type="button" class="chip-btn" data-preset="top">En Yüksek Puanlı</button>
+          <button type="button" class="chip-btn" data-preset="upcoming">Yakında Çıkacak</button>
+          <button type="button" class="chip-btn" data-preset="genre:Action">Aksiyon</button>
+          <button type="button" class="chip-btn" data-preset="genre:Fantasy">Fantastik</button>
+          <button type="button" class="chip-btn" data-preset="genre:Romance">Romantizm</button>
+          <button type="button" class="chip-btn" data-preset="genre:Sci-Fi">Bilim Kurgu</button>
+        </div>
+
         <form class="filter-bar" id="catalogFilterForm">
           <div class="filter-group filter-search">
             <label for="catalogSearch" class="filter-label">Anime Adı</label>
-            <input type="search" id="catalogSearch" name="q" class="form-input" placeholder="Örn: Naruto, Death Note, Frieren..." autocomplete="off">
+            <input type="search" id="catalogSearch" name="q" class="form-input" placeholder="Örn: Sword Art Online, Naruto, Attack on Titan..." autocomplete="off">
           </div>
 
           <div class="filter-group">
             <label for="filterStatus" class="filter-label">Yayın Durumu</label>
             <select id="filterStatus" name="status" class="form-select">
               <option value="">Tümü</option>
-              <option value="airing">Yayında (Yeni Çıkanlar)</option>
+              <option value="airing">Yayında (Güncel Animeler)</option>
               <option value="complete">Tamamlandı</option>
               <option value="upcoming">Yakında Çıkacak</option>
             </select>
@@ -79,33 +90,34 @@
             <label for="filterGenre" class="filter-label">Tür</label>
             <select id="filterGenre" name="genres" class="form-select">
               <option value="">Tüm Türler</option>
-              <option value="1">Aksiyon</option>
-              <option value="2">Macera</option>
-              <option value="4">Komedi</option>
-              <option value="8">Dram</option>
-              <option value="10">Fantastik</option>
-              <option value="22">Romantizm</option>
-              <option value="24">Bilim Kurgu</option>
-              <option value="7">Gizem</option>
-              <option value="14">Korku</option>
-              <option value="30">Spor</option>
-              <option value="37">Doğaüstü</option>
-              <option value="41">Gerilim</option>
+              <option value="Action">Aksiyon</option>
+              <option value="Adventure">Macera</option>
+              <option value="Comedy">Komedi</option>
+              <option value="Drama">Dram</option>
+              <option value="Fantasy">Fantastik</option>
+              <option value="Romance">Romantizm</option>
+              <option value="Sci-Fi">Bilim Kurgu</option>
+              <option value="Mystery">Gizem</option>
+              <option value="Horror">Korku</option>
+              <option value="Sports">Spor</option>
+              <option value="Supernatural">Doğaüstü</option>
+              <option value="Thriller">Gerilim</option>
             </select>
           </div>
 
           <div class="filter-group">
             <label for="filterOrder" class="filter-label">Sıralama</label>
             <select id="filterOrder" name="order_by" class="form-select">
-              <option value="score">En Yüksek Puan</option>
+              <option value="trending">Trend &amp; Güncel</option>
               <option value="popularity">En Popüler</option>
+              <option value="score">En Yüksek Puan</option>
               <option value="start_date">En Yeni Çıkanlar</option>
               <option value="favorites">En Çok Favorilenen</option>
             </select>
           </div>
 
           <div class="filter-actions">
-            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <button type="submit" class="btn btn-primary">Ara / Filtrele</button>
             <button type="button" class="btn btn-ghost" id="resetFiltersBtn">Sıfırla</button>
           </div>
         </form>
@@ -145,7 +157,7 @@
         <a href="profil.html">Profilim</a>
         <a href="iletisim.html">İletişim</a>
       </div>
-      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler Jikan API v4 üzerinden canlı alınmaktadır.</p>
+      <p class="footer-copy">© 2026 KiriSuna-MyAnimeList · Veriler AniList GraphQL API üzerinden canlı alınmaktadır.</p>
     </div>
   </footer>
 

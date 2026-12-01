@@ -53,29 +53,29 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', async () => {
+  document.addEventListener('DOMContentLoaded', () => {
     initHeroSearch();
 
-    /* Jikan API hız limitine (3 istek/sn) saygılı sıralı yükleme */
-    await loadSection({
-      gridId: 'seasonNowGrid',
-      statusId: 'seasonNowStatus',
-      loadingText: 'Bu sezon yayında olan yeni animeler yükleniyor...',
-      fetcher: () => window.KiriSunaAPI.getSeasonNow(8)
-    });
-
-    await loadSection({
-      gridId: 'topAnimeGrid',
-      statusId: 'topAnimeStatus',
-      loadingText: 'En yüksek puanlı animeler yükleniyor...',
-      fetcher: () => window.KiriSunaAPI.getTopAnime(8)
-    });
-
-    await loadSection({
-      gridId: 'upcomingGrid',
-      statusId: 'upcomingStatus',
-      loadingText: 'Yakında çıkacak yeni animeler yükleniyor...',
-      fetcher: () => window.KiriSunaAPI.getSeasonUpcoming(8)
-    });
+    /* AniList GraphQL API yüksek hız limitiyle tüm bölümleri paralel yükler */
+    Promise.all([
+      loadSection({
+        gridId: 'seasonNowGrid',
+        statusId: 'seasonNowStatus',
+        loadingText: 'Şu anda güncel olarak yayınlanan animeler yükleniyor...',
+        fetcher: () => window.KiriSunaAPI.getSeasonNow(12)
+      }),
+      loadSection({
+        gridId: 'topAnimeGrid',
+        statusId: 'topAnimeStatus',
+        loadingText: 'En yüksek puanlı animeler yükleniyor...',
+        fetcher: () => window.KiriSunaAPI.getTopAnime(8)
+      }),
+      loadSection({
+        gridId: 'upcomingGrid',
+        statusId: 'upcomingStatus',
+        loadingText: 'Yakında çıkacak yeni animeler yükleniyor...',
+        fetcher: () => window.KiriSunaAPI.getSeasonUpcoming(8)
+      })
+    ]);
   });
 })();

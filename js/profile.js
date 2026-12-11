@@ -25,6 +25,15 @@
     el.className = 'form-feedback' + (type ? ' is-' + type : '');
   }
 
+  function isSafeHttpUrl(value) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (err) {
+      return false;
+    }
+  }
+
   /* Giriş / Kayıt Sekme Geçişi */
   function initAuthTabs() {
     const tabLogin = document.getElementById('tabLogin');
@@ -440,6 +449,9 @@
       cancelEditBtn.addEventListener('click', () => {
         pendingAvatarData = '';
         pendingBannerData = '';
+        setFieldError('editDisplayName', 'editDisplayNameError', '');
+        setFieldError('avatarUrlInput', 'avatarUrlError', '');
+        setFieldError('bannerUrlInput', 'bannerUrlError', '');
         editPanel.hidden = true;
         const user = window.KiriSunaAuth.getCurrentUser();
         if (user) renderProfileHeader(user);
@@ -499,11 +511,29 @@
         const avatarUrl = document.getElementById('avatarUrlInput').value.trim();
         const bannerUrl = document.getElementById('bannerUrlInput').value.trim();
 
+        let isEditValid = true;
         if (!displayName) {
           setFieldError('editDisplayName', 'editDisplayNameError', 'Görünen ad boş bırakılamaz.');
-          return;
+          isEditValid = false;
+        } else {
+          setFieldError('editDisplayName', 'editDisplayNameError', '');
         }
-        setFieldError('editDisplayName', 'editDisplayNameError', '');
+
+        if (!pendingAvatarData && avatarUrl && !isSafeHttpUrl(avatarUrl)) {
+          setFieldError('avatarUrlInput', 'avatarUrlError', 'Geçerli bir http:// veya https:// görsel adresi girin.');
+          isEditValid = false;
+        } else {
+          setFieldError('avatarUrlInput', 'avatarUrlError', '');
+        }
+
+        if (!pendingBannerData && bannerUrl && !isSafeHttpUrl(bannerUrl)) {
+          setFieldError('bannerUrlInput', 'bannerUrlError', 'Geçerli bir http:// veya https:// görsel adresi girin.');
+          isEditValid = false;
+        } else {
+          setFieldError('bannerUrlInput', 'bannerUrlError', '');
+        }
+
+        if (!isEditValid) return;
 
         const updates = { displayName, bio };
 
